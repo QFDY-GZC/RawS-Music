@@ -61,6 +61,7 @@ Context loadContext() noexcept {
         result.generation = gGeneration.load(std::memory_order_relaxed);
         result.outputGeneration = gOutputGeneration.load(std::memory_order_relaxed);
         result.reason = gReason.load(std::memory_order_relaxed);
+        std::atomic_thread_fence(std::memory_order_acquire);
         const uint64_t after = gContextVersion.load(std::memory_order_acquire);
         if (before == after && (after & 1U) == 0U) return result;
     }
@@ -131,6 +132,7 @@ std::string snapshot() {
         const int64_t arg0 = slot.arg0.load(std::memory_order_relaxed);
         const int64_t arg1 = slot.arg1.load(std::memory_order_relaxed);
 
+        std::atomic_thread_fence(std::memory_order_acquire);
         const uint64_t after = slot.publishedSequence.load(std::memory_order_acquire);
         if (after != expected) continue;
 
